@@ -139,7 +139,7 @@ firewallen — aldrig direkte, da appserverens segment ikke har anden vej ud.
 
 | Vært | Port | Bruges af | Formål |
 |---|---|---|---|
-| Intern DNS-server | 53 | Begge VM'er | Alle navneopslag. Der bruges ingen offentlige resolvere direkte fra VM'erne |
+| Intern DNS-server | 53 | Proxyen | Alle navneopslag. Appserveren spørger proxyens resolver (siden 2026-12-25), som spørger videre her. Der bruges ingen offentlige resolvere direkte fra VM'erne |
 | Plex-server | `:32400` | Backend | Import af eksisterende bibliotek |
 | Anthem AVM70 | TCP `14999` | Backend | Styring og diagnostik af receiveren |
 
@@ -190,7 +190,8 @@ en tillidskæde.
 | Klient → portal | Internet → firewall (ACL+DNAT) → nginx:443 → Caddy:443 → frontend/backend |
 | Backend → eksterne API'er | Appserver → transport-NIC → NAT → firewall → internet |
 | Backend → Plex / AVM70 | Appserver → transport-NIC → NAT → firewall → DMZ-ben |
-| Navneopslag (begge VM'er) | → firewall → DMZ-ben → intern DNS-server |
+| Navneopslag (appserver) | Appserver → proxyens resolver (dnsmasq på transport-NIC'et) → firewall → DMZ-ben → intern DNS-server |
+| Navneopslag (proxyen selv) | → firewall → DMZ-ben → intern DNS-server |
 | Drift/SSH | Kun fra transport-subnettet, i praksis via proxyen |
 
 Alle rækker returnerer ad samme vej, jf. afsnit 3.
